@@ -20,29 +20,133 @@ GET http://localhost:8080/v1/leagues/{{league_id}}
     client.test("League status is 'setup'", function () {
         client.assert(response.body.status === "setup", "League status is not 'setup'");
     });
+
+    client.test("Teams are set correctly", function () {
+        const teams = response.body.teams
+        const expectedTeamNames = ["Liverpool", "Manchester City", "Chelsea", "Arsenal"]
+        for (let i = 0; i < teams.length; i++) {
+            client.assert(expectedTeamNames[i] === teams[i].name, `Unexpected team name: ${teams[i].name}`);
+            client.assert(!Object.values(teams[i].statistics).some(Boolean), `Team statistics should be 0 initially`);
+        }
+        client.assert(!response.body.hasOwnProperty("matches"), "Matches should not be present in 'setup' status");
+    });
 %}
 
 ### Generate Fixtures for League
 POST http://localhost:8080/v1/leagues/{{league_id}}/fixtures
 
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 204, "Response status is not 204");
+    });
+%}
+
 ### Get League By ID - Should return status as fixtures ready
 GET http://localhost:8080/v1/leagues/{{league_id}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("League status is 'fixtures_ready'", function () {
+        client.assert(response.body.status === "fixtures_ready", "League status is not 'fixtures_ready'");
+    });
+
+    client.test("Matches are generated correctly", function () {
+        const matches = response.body.matches;
+        client.assert(matches.length === 12, `Expected 12 matches, found ${matches.length}`);
+    });
+%}
 
 ### Start Simulation for League
 POST http://localhost:8080/v1/leagues/{{league_id}}/simulation
 
-### Get League By ID - Should return status as in progress
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 204, "Response status is not 204");
+    });
+%}
+
+### Get League By ID - Should return status as "simulating"
 GET http://localhost:8080/v1/leagues/{{league_id}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("League status is 'simulating'", function () {
+        client.assert(response.body.status === "simulating", "League status is not 'simulating'");
+    });
+%}
 
 ### Play next week's matches
 POST http://localhost:8080/v1/leagues/{{league_id}}/simulation/weeks/next
 
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 204, "Response status is not 204");
+    });
+%}
+
 ### Get League By ID - Should return updated league status
 GET http://localhost:8080/v1/leagues/{{league_id}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("Matches for week 1 are played", function () {
+        const matches = response.body.matches;
+        const firstWeekMatches = matches.filter(match => match.week === 1)
+        matches.forEach((weekMatches, idx) => {
+            if (idx === 0) {
+                client.assert(weekMatches.every(match => match.is_played), "All matches for the first week are completed");
+                return;
+            }
+
+            client.assert(weekMatches.every(match => !match.is_played), "Matches for week " + (idx + 1) + " should not be played yet");
+        });
+    });
+%}
 
 ### Play all remaining weeks
 POST http://localhost:8080/v1/leagues/{{league_id}}/simulation/weeks
 
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 204, "Response status is not 204");
+    });
+%}
+
 ### Get League By ID - Should return status as completed
 GET http://localhost:8080/v1/leagues/{{league_id}}
 
+### Reset Simulation for a League
+DELETE http://localhost:8080/v1/leagues/{{league_id}}/simulation
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 204, "Response status is not 204");
+    });
+%}
+
+### Get League By ID - Should return status as "fixtures_ready" after reset
+GET http://localhost:8080/v1/leagues/{{league_id}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("League status is 'fixtures_ready' after reset", function () {
+        client.assert(response.body.status === "fixtures_ready", "League status is not 'fixtures_ready' after reset");
+    });
+
+    client.test("All matches are unplayed after reset", function () {
+        const matches = response.body.matches;
+        client.assert(matches.every(match => !match.is_played), "All matches should be unplayed after reset");
+    });
+%}

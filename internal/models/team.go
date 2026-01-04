@@ -22,7 +22,7 @@ func GetDefaultTeams() []*Team {
 		{
 			ID:    id.New(),
 			Name:  "Liverpool",
-			Power: 85,
+			Power: 60,
 		},
 		{
 			ID:    id.New(),
@@ -37,7 +37,45 @@ func GetDefaultTeams() []*Team {
 		{
 			ID:    id.New(),
 			Name:  "Arsenal",
-			Power: 75,
+			Power: 70,
 		},
 	}
+}
+
+func (s *TeamStatistics) ApplyMatchResult(goalsFor int, goalsAgainst int) {
+	s.GoalsFor += goalsFor
+	s.GoalsAgainst += goalsAgainst
+
+	if goalsFor > goalsAgainst {
+		s.WonMatchesCount++
+	} else if goalsFor < goalsAgainst {
+		s.LostMatchesCount++
+	} else {
+		s.DrawnMatchesCount++
+	}
+}
+
+func (s *TeamStatistics) RevertMatchResult(goalsFor int, goalsAgainst int) {
+	s.GoalsFor -= goalsFor
+	s.GoalsAgainst -= goalsAgainst
+
+	if goalsFor > goalsAgainst {
+		s.WonMatchesCount--
+	} else if goalsFor < goalsAgainst {
+		s.LostMatchesCount--
+	} else {
+		s.DrawnMatchesCount--
+	}
+}
+
+func (s *TeamStatistics) Reset() {
+	s.WonMatchesCount = 0
+	s.LostMatchesCount = 0
+	s.DrawnMatchesCount = 0
+	s.GoalsFor = 0
+	s.GoalsAgainst = 0
+}
+
+func (t *Team) GetGoalForProbability() float64 {
+	return float64(t.Power) / 100.0
 }

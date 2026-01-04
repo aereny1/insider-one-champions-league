@@ -17,6 +17,10 @@ type LeagueHandler interface {
 	GetLeague(w http.ResponseWriter, r *http.Request)
 	CreateLeague(w http.ResponseWriter, r *http.Request)
 	GenerateFixtures(w http.ResponseWriter, r *http.Request)
+	StartSimulation(w http.ResponseWriter, r *http.Request)
+	PlayNextWeek(w http.ResponseWriter, r *http.Request)
+	PlayAllWeeks(w http.ResponseWriter, r *http.Request)
+	ResetSimulation(w http.ResponseWriter, r *http.Request)
 }
 
 type leagueHandler struct {
@@ -85,6 +89,50 @@ func (l leagueHandler) CreateLeague(w http.ResponseWriter, r *http.Request) {
 func (l leagueHandler) GenerateFixtures(w http.ResponseWriter, r *http.Request) {
 	leagueID := chi.URLParam(r, "leagueID")
 	err := l.service.GenerateFixtures(leagueID)
+	if err != nil {
+		handleError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (l leagueHandler) StartSimulation(w http.ResponseWriter, r *http.Request) {
+	leagueID := chi.URLParam(r, "leagueID")
+	err := l.service.StartSimulation(leagueID)
+	if err != nil {
+		handleError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (l leagueHandler) PlayNextWeek(w http.ResponseWriter, r *http.Request) {
+	leagueID := chi.URLParam(r, "leagueID")
+	err := l.service.PlayNextWeek(leagueID)
+	if err != nil {
+		handleError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (l leagueHandler) PlayAllWeeks(w http.ResponseWriter, r *http.Request) {
+	leagueID := chi.URLParam(r, "leagueID")
+	err := l.service.PlayAllWeeks(leagueID)
+	if err != nil {
+		handleError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (l leagueHandler) ResetSimulation(w http.ResponseWriter, r *http.Request) {
+	leagueID := chi.URLParam(r, "leagueID")
+	err := l.service.ResetSimulation(leagueID)
 	if err != nil {
 		handleError(w, err)
 		return

@@ -37,3 +37,16 @@ func (r *InMemoryLeagueRepository) SaveLeague(league *models.League) error {
 	r.data[league.ID] = league
 	return nil
 }
+
+func (r *InMemoryLeagueRepository) UpdateLeagueStatus(id string, status string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	league, exists := r.data[id]
+	if !exists {
+		return errors.NotFoundError
+	}
+
+	league.Status = status
+	return nil
+}

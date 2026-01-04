@@ -1,6 +1,10 @@
 package models
 
-import "insider-one-champions-league/internal/pkg/id"
+import (
+	"errors"
+
+	"insider-one-champions-league/internal/pkg/id"
+)
 
 const (
 	LeagueStatusSetup         = "setup"
@@ -91,6 +95,65 @@ func (l *League) GenerateFixtures() {
 		l.Matches[round+rounds] = second
 
 		rotateCircle(teams)
+	}
+
+	l.Status = LeagueStatusFixturesReady
+}
+
+func (l *League) AdvanceWeek() {
+	l.CurrentWeek++
+	if l.CurrentWeek >= len(l.Matches) {
+		l.Status = LeagueStatusCompleted
+	}
+}
+
+func (l *League) SimulateNextWeek() error {
+	if l.IsComplete() {
+		return nil
+	}
+
+	if l.Status != LeagueStatusSimulating {
+		return errors.New("l is not in simulating status")
+	}
+
+	if l.CurrentWeek >= len(l.Matches) {
+		return errors.New("no more weeks to simulate")
+	}
+
+	matches := l.Matches[l.CurrentWeek]
+
+	for _, match := range matches {
+		match.Simulate()
+	}
+
+	l.AdvanceWeek()
+	return nil
+}
+
+func (l *League) SimulateAllWeeks() error {
+	for !l.IsComplete() {
+		err := l.SimulateNextWeek()
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (l *League) IsComplete() bool {
+	return l.Status == LeagueStatusCompleted
+}
+
+func (l *League) ResetSimulation() {
+	l.CurrentWeek = 0
+	for _, weekMatches := range l.Matches {
+		for _, match := range weekMatches {
+			match.Reset()
+		}
+	}
+	for _, team := range l.Teams {
+		team.Statistics.Reset()
 	}
 
 	l.Status = LeagueStatusFixturesReady
