@@ -1,3 +1,6 @@
+### Health Check
+GET http://localhost:8080/health
+
 ### Get League By ID - Should return 404 Not Found
 GET http://localhost:8080/v1/leagues/2002f20b7b87e860dc0f483ecc703400
 
