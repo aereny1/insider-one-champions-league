@@ -17,5 +17,10 @@ func NewRouter(service service.LeagueService) http.Handler {
 
 	router.Get("/healthz", handler.HealthCheck)
 
+	router.Route("/v1/leagues", func(r chi.Router) {
+		r.Post("/", handler.CreateLeague)
+		r.Get("/{leagueID}", handler.GetLeague)
+	})
+
 	return router
 }

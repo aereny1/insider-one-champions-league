@@ -9,8 +9,19 @@ POST http://localhost:8080/v1/leagues
 
 > {% client.global.set("league_id", response.body.league_id); %}
 
-### Get League By ID - Should return status as pending
+### Get League By ID - Should return status as "setup"
 GET http://localhost:8080/v1/leagues/{{league_id}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("League status is 'setup'", function () {
+        const responseBody = JSON.parse(response.body);
+        client.assert(responseBody.status === "setup", "League status is not 'setup'");
+    });
+%}
 
 ### Set Teams for League
 POST http://localhost:8080/v1/leagues/{{league_id}}/teams

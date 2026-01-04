@@ -2,14 +2,20 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"time"
 
+	appErrors "insider-one-champions-league/internal/errors"
 	"insider-one-champions-league/internal/service"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type LeagueHandler interface {
 	HealthCheck(w http.ResponseWriter, r *http.Request)
+	GetLeague(w http.ResponseWriter, r *http.Request)
+	CreateLeague(w http.ResponseWriter, r *http.Request)
 }
 
 type leagueHandler struct {
@@ -30,5 +36,47 @@ func (l leagueHandler) HealthCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(response)
+}
+
+func (l leagueHandler) GetLeague(w http.ResponseWriter, r *http.Request) {
+	leagueID := chi.URLParam(r, "leagueID")
+	league, err := l.service.GetLeague(leagueID)
+	if err != nil {
+		handleError(w, err)
+		return
+	}
+
+	response := mapLeagueToGetLeagueResponse(league)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(response)
+}
+
+func handleError(w http.ResponseWriter, err error) {
+	var genericErr appErrors.GenericError
+	if ok := errors.As(err, &genericErr); ok {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(genericErr.Status)
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"error": genericErr.Message,
+		})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusInternalServerError)
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"error": "Internal Server Error",
+	})
+}
+
+func (l leagueHandler) CreateLeague(w http.ResponseWriter, r *http.Request) {
+	leagueID, _ := l.service.CreateLeague()
+	response := createLeagueResponse{
+		LeagueID: leagueID,
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
 	_ = json.NewEncoder(w).Encode(response)
 }
