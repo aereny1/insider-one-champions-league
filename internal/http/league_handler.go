@@ -16,6 +16,7 @@ type LeagueHandler interface {
 	HealthCheck(w http.ResponseWriter, r *http.Request)
 	GetLeague(w http.ResponseWriter, r *http.Request)
 	CreateLeague(w http.ResponseWriter, r *http.Request)
+	GenerateFixtures(w http.ResponseWriter, r *http.Request)
 }
 
 type leagueHandler struct {
@@ -79,4 +80,15 @@ func (l leagueHandler) CreateLeague(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	_ = json.NewEncoder(w).Encode(response)
+}
+
+func (l leagueHandler) GenerateFixtures(w http.ResponseWriter, r *http.Request) {
+	leagueID := chi.URLParam(r, "leagueID")
+	err := l.service.GenerateFixtures(leagueID)
+	if err != nil {
+		handleError(w, err)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }

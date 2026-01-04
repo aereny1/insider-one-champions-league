@@ -9,6 +9,7 @@ type LeagueService interface {
 	HealthCheck() string
 	GetLeague(leagueID string) (*models.League, error)
 	CreateLeague() (string, error)
+	GenerateFixtures(leagueID string) error
 }
 
 type leagueService struct {
@@ -36,4 +37,15 @@ func (l leagueService) CreateLeague() (string, error) {
 		return "", err
 	}
 	return league.ID, nil
+}
+
+func (l leagueService) GenerateFixtures(leagueID string) error {
+	league, err := l.GetLeague(leagueID)
+	if err != nil {
+		return err
+	}
+
+	league.GenerateFixtures()
+
+	return l.repository.SaveLeague(league)
 }

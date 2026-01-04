@@ -18,23 +18,9 @@ GET http://localhost:8080/v1/leagues/{{league_id}}
     });
 
     client.test("League status is 'setup'", function () {
-        const responseBody = JSON.parse(response.body);
-        client.assert(responseBody.status === "setup", "League status is not 'setup'");
+        client.assert(response.body.status === "setup", "League status is not 'setup'");
     });
 %}
-
-### Set Teams for League
-POST http://localhost:8080/v1/leagues/{{league_id}}/teams
-Content-Type: application/json
-
-{
-  "team_names": [
-    "Liverpool",
-    "Manchester City",
-    "Chelsea",
-    "Arsenal"
-  ]
-}
 
 ### Generate Fixtures for League
 POST http://localhost:8080/v1/leagues/{{league_id}}/fixtures

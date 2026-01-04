@@ -27,12 +27,12 @@ type teamResponseWithStats struct {
 }
 
 type matchResponse struct {
-	ID        string
-	HomeTeam  *teamResponse
-	AwayTeam  *teamResponse
-	HomeGoals *int
-	AwayGoals *int
-	IsPlayed  bool `json:"is_played"`
+	ID        string        `json:"id"`
+	HomeTeam  *teamResponse `json:"home_team"`
+	AwayTeam  *teamResponse `json:"away_team"`
+	HomeGoals *int          `json:"home_goals"`
+	AwayGoals *int          `json:"away_goals"`
+	IsPlayed  bool          `json:"is_played"`
 }
 
 type leagueResponse struct {
