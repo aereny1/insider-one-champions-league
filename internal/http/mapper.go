@@ -16,8 +16,9 @@ func mapTeamStatisticsToTeamStatisticsResponse(stats *models.TeamStatistics) *te
 		DrawnMatchesCount: stats.DrawnMatchesCount,
 		GoalsFor:          stats.GoalsFor,
 		GoalsAgainst:      stats.GoalsAgainst,
-		GoalDifference:    stats.GoalsFor - stats.GoalsAgainst,
-		MatchesPlayed:     stats.WonMatchesCount + stats.LostMatchesCount + stats.DrawnMatchesCount,
+		GoalDifference:    stats.GoalDifference(),
+		MatchesPlayed:     stats.MatchesPlayed(),
+		LeagueScore:       stats.LeagueScore(),
 	}
 }
 

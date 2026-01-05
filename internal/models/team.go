@@ -53,6 +53,18 @@ func (s *TeamStatistics) Reset() {
 	s.GoalsAgainst = 0
 }
 
+func (s *TeamStatistics) LeagueScore() int {
+	return s.WonMatchesCount*3 + s.DrawnMatchesCount
+}
+
+func (s *TeamStatistics) MatchesPlayed() int {
+	return s.WonMatchesCount + s.LostMatchesCount + s.DrawnMatchesCount
+}
+
+func (s *TeamStatistics) GoalDifference() int {
+	return s.GoalsFor - s.GoalsAgainst
+}
+
 func (t *Team) GetGoalForProbability() float64 {
 	return float64(t.Power) / 100.0
 }

@@ -13,6 +13,7 @@ type teamStatisticsResponse struct {
 	GoalsAgainst      int `json:"goals_against"`
 	GoalDifference    int `json:"goal_difference"`
 	MatchesPlayed     int `json:"matches_played"`
+	LeagueScore       int `json:"league_score"`
 }
 
 type teamResponse struct {
