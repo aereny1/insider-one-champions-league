@@ -1,6 +1,8 @@
 package models
 
-import "insider-one-champions-league/internal/pkg/id"
+import (
+	"insider-one-champions-league/internal/pkg/id"
+)
 
 type TeamStatistics struct {
 	WonMatchesCount   int
@@ -15,31 +17,6 @@ type Team struct {
 	Name       string
 	Statistics TeamStatistics
 	Power      int
-}
-
-func GetDefaultTeams() []*Team {
-	return []*Team{
-		{
-			ID:    id.New(),
-			Name:  "Liverpool",
-			Power: 60,
-		},
-		{
-			ID:    id.New(),
-			Name:  "Manchester City",
-			Power: 90,
-		},
-		{
-			ID:    id.New(),
-			Name:  "Chelsea",
-			Power: 80,
-		},
-		{
-			ID:    id.New(),
-			Name:  "Arsenal",
-			Power: 70,
-		},
-	}
 }
 
 func (s *TeamStatistics) ApplyMatchResult(goalsFor int, goalsAgainst int) {
@@ -78,4 +55,12 @@ func (s *TeamStatistics) Reset() {
 
 func (t *Team) GetGoalForProbability() float64 {
 	return float64(t.Power) / 100.0
+}
+
+func NewTeam(name string, power int) *Team {
+	return &Team{
+		ID:    id.New(),
+		Name:  name,
+		Power: power,
+	}
 }

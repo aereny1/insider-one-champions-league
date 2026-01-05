@@ -6,6 +6,16 @@ GET http://localhost:8080/v1/leagues/2002f20b7b87e860dc0f483ecc703400
 
 ### Create New League
 POST http://localhost:8080/v1/leagues
+Content-Type: application/json
+
+{
+    "teams": [
+        {"name": "Liverpool", "power": 90},
+        {"name": "Manchester City", "power": 88},
+        {"name": "Chelsea", "power": 85},
+        {"name": "Arsenal", "power": 80}
+    ]
+}
 
 > {% client.global.set("league_id", response.body.league_id); %}
 

@@ -78,7 +78,32 @@ func handleError(w http.ResponseWriter, err error) {
 }
 
 func (l leagueHandler) CreateLeague(w http.ResponseWriter, r *http.Request) {
-	leagueID, _ := l.service.CreateLeague()
+	var req createLeagueRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		handleError(w, appErrors.UnprocessableEntityError)
+		return
+	}
+	if len(req.Teams) < 2 {
+		handleError(w, appErrors.NewGenericError("At least two teams are required to create a league", http.StatusBadRequest, nil))
+		return
+	}
+
+	for _, team := range req.Teams {
+		if team.Name == "" || team.Power <= 0 {
+			handleError(w, appErrors.NewGenericError("Each team must have a valid name and power greater than zero", http.StatusBadRequest, nil))
+			return
+		}
+	}
+
+	requests := make([]service.CreateTeamRequest, len(req.Teams))
+	for i, team := range req.Teams {
+		requests[i] = service.CreateTeamRequest{
+			Name:  team.Name,
+			Power: team.Power,
+		}
+	}
+
+	leagueID, _ := l.service.CreateLeague(requests)
 	response := createLeagueResponse{
 		LeagueID: leagueID,
 	}

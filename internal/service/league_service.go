@@ -9,7 +9,7 @@ import (
 type LeagueService interface {
 	HealthCheck() string
 	GetLeague(leagueID string) (*models.League, error)
-	CreateLeague() (string, error)
+	CreateLeague(teams []CreateTeamRequest) (string, error)
 	GenerateFixtures(leagueID string) error
 	StartSimulation(leagueID string) error
 	PlayNextWeek(leagueID string) error
@@ -36,8 +36,13 @@ func (l leagueService) GetLeague(leagueID string) (*models.League, error) {
 	return l.repository.GetLeague(leagueID)
 }
 
-func (l leagueService) CreateLeague() (string, error) {
-	league := models.NewLeague()
+func (l leagueService) CreateLeague(teamRequests []CreateTeamRequest) (string, error) {
+	teams := make([]*models.Team, len(teamRequests))
+	for i, teamReq := range teamRequests {
+		teams[i] = models.NewTeam(teamReq.Name, teamReq.Power)
+	}
+
+	league := models.NewLeague(teams)
 	err := l.repository.SaveLeague(league)
 	if err != nil {
 		return "", err

@@ -51,3 +51,12 @@ type updateMatchResultRequest struct {
 	HomeTeamGoals int `json:"home_team_goals"`
 	AwayTeamGoals int `json:"away_team_goals"`
 }
+
+type createTeamRequest struct {
+	Name  string `json:"name"`
+	Power int    `json:"power"`
+}
+
+type createLeagueRequest struct {
+	Teams []createTeamRequest `json:"teams"`
+}

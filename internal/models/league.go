@@ -22,11 +22,11 @@ type League struct {
 	Matches     [][]*Match
 }
 
-func NewLeague() *League {
+func NewLeague(teams []*Team) *League {
 	return &League{
 		ID:     id.New(),
 		Status: LeagueStatusSetup,
-		Teams:  GetDefaultTeams(),
+		Teams:  teams,
 	}
 }
 
