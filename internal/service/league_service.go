@@ -15,6 +15,7 @@ type LeagueService interface {
 	PlayNextWeek(leagueID string) error
 	PlayAllWeeks(leagueID string) error
 	ResetSimulation(leagueID string) error
+	UpdateMatchResult(leagueID string, matchID string, homeTeamGoals int, awayTeamGoals int) error
 }
 
 type leagueService struct {
@@ -122,6 +123,35 @@ func (l leagueService) ResetSimulation(leagueID string) error {
 
 	league.ResetSimulation()
 
+	err = l.repository.SaveLeague(league)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (l leagueService) UpdateMatchResult(leagueID string, matchID string, homeTeamGoals int, awayTeamGoals int) error {
+	league, err := l.repository.GetLeague(leagueID)
+	if err != nil {
+		return err
+	}
+
+	match, err := league.GetMatchByID(matchID)
+	if err != nil {
+		return err
+	}
+
+	if match.IsPlayed() {
+		match.HomeTeam.Statistics.RevertMatchResult(*match.HomeGoals, *match.AwayGoals)
+		match.AwayTeam.Statistics.RevertMatchResult(*match.AwayGoals, *match.HomeGoals)
+	}
+
+	match.HomeGoals = &homeTeamGoals
+	match.AwayGoals = &awayTeamGoals
+
+	match.HomeTeam.Statistics.ApplyMatchResult(homeTeamGoals, awayTeamGoals)
+	match.AwayTeam.Statistics.ApplyMatchResult(awayTeamGoals, homeTeamGoals)
 	err = l.repository.SaveLeague(league)
 	if err != nil {
 		return err

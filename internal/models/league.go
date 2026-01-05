@@ -2,6 +2,7 @@ package models
 
 import (
 	"errors"
+	"fmt"
 
 	"insider-one-champions-league/internal/pkg/id"
 )
@@ -157,4 +158,16 @@ func (l *League) ResetSimulation() {
 	}
 
 	l.Status = LeagueStatusFixturesReady
+}
+
+func (l *League) GetMatchByID(matchID string) (*Match, error) {
+	for _, weekMatches := range l.Matches {
+		for _, match := range weekMatches {
+			if match.ID == matchID {
+				return match, nil
+			}
+		}
+	}
+
+	return nil, fmt.Errorf("match with id %s not found", matchID)
 }

@@ -100,7 +100,6 @@ GET http://localhost:8080/v1/leagues/{{league_id}}
 
     client.test("Matches for week 1 are played", function () {
         const matches = response.body.matches;
-        const firstWeekMatches = matches.filter(match => match.week === 1)
         matches.forEach((weekMatches, idx) => {
             if (idx === 0) {
                 client.assert(weekMatches.every(match => match.is_played), "All matches for the first week are completed");
@@ -123,6 +122,38 @@ POST http://localhost:8080/v1/leagues/{{league_id}}/simulation/weeks
 
 ### Get League By ID - Should return status as completed
 GET http://localhost:8080/v1/leagues/{{league_id}}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("League status is 'completed'", function () {
+        client.assert(response.body.status === "completed", "League status is not 'completed'");
+    });
+
+    client.global.set("match_id", response.body.matches[0][0].id);
+%}
+
+### Update Match Result
+PATCH http://localhost:8080/v1/leagues/{{league_id}}/matches/{{match_id}}
+Content-Type: application/json
+
+{
+    "home_team_goals": 10,
+    "away_team_goals": 10
+}
+
+> {%
+    client.test("Request executed successfully", function () {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    client.test("Match result updated correctly", function () {
+        client.assert(response.body.home_team_goals === 10, "Home team goals not updated correctly");
+        client.assert(response.body.away_team_goals === 10, "Away team goals not updated correctly");
+    });
+%}
 
 ### Reset Simulation for a League
 DELETE http://localhost:8080/v1/leagues/{{league_id}}/simulation

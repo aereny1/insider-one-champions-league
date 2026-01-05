@@ -18,4 +18,7 @@ func NewGenericError(message string, status int, baseError error) GenericError {
 	}
 }
 
-var NotFoundError = NewGenericError("Resource not found", 404, nil)
+var (
+	NotFoundError            = NewGenericError("Resource not found", 404, nil)
+	UnprocessableEntityError = NewGenericError("Unprocessable entity", 422, nil)
+)

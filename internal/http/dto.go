@@ -46,3 +46,8 @@ type leagueResponse struct {
 type createLeagueResponse struct {
 	LeagueID string `json:"league_id"`
 }
+
+type updateMatchResultRequest struct {
+	HomeTeamGoals int `json:"home_team_goals"`
+	AwayTeamGoals int `json:"away_team_goals"`
+}

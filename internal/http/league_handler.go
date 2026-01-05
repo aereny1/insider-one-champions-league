@@ -21,6 +21,7 @@ type LeagueHandler interface {
 	PlayNextWeek(w http.ResponseWriter, r *http.Request)
 	PlayAllWeeks(w http.ResponseWriter, r *http.Request)
 	ResetSimulation(w http.ResponseWriter, r *http.Request)
+	UpdateMatchResult(writer http.ResponseWriter, request *http.Request)
 }
 
 type leagueHandler struct {
@@ -139,4 +140,23 @@ func (l leagueHandler) ResetSimulation(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (l leagueHandler) UpdateMatchResult(writer http.ResponseWriter, request *http.Request) {
+	leagueID := chi.URLParam(request, "leagueID")
+	matchID := chi.URLParam(request, "matchID")
+
+	var req updateMatchResultRequest
+	if err := json.NewDecoder(request.Body).Decode(&req); err != nil {
+		handleError(writer, appErrors.UnprocessableEntityError)
+		return
+	}
+
+	err := l.service.UpdateMatchResult(leagueID, matchID, req.HomeTeamGoals, req.AwayTeamGoals)
+	if err != nil {
+		handleError(writer, err)
+		return
+	}
+
+	writer.WriteHeader(http.StatusNoContent)
 }

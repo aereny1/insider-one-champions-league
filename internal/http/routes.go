@@ -25,6 +25,8 @@ func NewRouter(service service.LeagueService) http.Handler {
 		r.Post("/{leagueID}/simulation/weeks/next", handler.PlayNextWeek)
 		r.Post("/{leagueID}/simulation/weeks", handler.PlayAllWeeks)
 		r.Delete("/{leagueID}/simulation", handler.ResetSimulation)
+		r.Patch("/{leagueID}/simulation", handler.ResetSimulation)
+		r.Patch("/{leagueID}/matches/{matchID}", handler.UpdateMatchResult)
 	})
 
 	return router
